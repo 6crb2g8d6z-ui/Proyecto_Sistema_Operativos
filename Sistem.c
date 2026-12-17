@@ -105,3 +105,75 @@ void LeeSuperBloque(EXT_SIMPLE_SUPERBLOCK *psup) {
     fread(psup, SIZE_BLOQUE, 1, fent);
     fclose(fent);
 }
+
+int ComprobarComando(char *strcomando, char *orden,char *argumento1, char *argumento2){
+    char *comando;
+    char *palabra;
+
+//Limpiar las cadenas de orden y argumentos
+    strcpy(orden, "");
+    strcpy(argumento1, "");
+    strcpy(argumento2, "");
+
+    comando = strtok(strcomando, " \n");
+
+    if (comando == NULL){
+        return -1;
+    }
+
+    if (strcmp(comando, "dir") == 0 ||strcmp(comando, "salir") == 0){
+
+        if (strtok(NULL, " \n") != NULL){
+            return -1;
+        }
+
+        strcpy(orden, comando);
+        return 0;
+    }
+
+    if (strcmp(comando, "remove") == 0 || strcmp(comando, "imprimir") == 0){
+        
+        palabra = strtok(NULL, " \n");
+
+        if (palabra == NULL){
+            return -1;
+        }
+
+        strcpy(argumento1, palabra);
+
+        if (strtok(NULL, " \n") != NULL){
+            return -1;
+        }
+
+        strcpy(orden, comando);
+        return 0;
+    }
+
+    if (strcmp(comando, "rename") == 0 ||strcmp(comando, "copy") == 0){
+
+        palabra = strtok(NULL, " \n");
+
+        if (palabra == NULL){
+            return -1;
+        }
+
+        strcpy(argumento1, palabra);
+
+        palabra = strtok(NULL, " \n");
+
+        if (palabra == NULL){
+            return -1;
+        }
+
+        strcpy(argumento2, palabra);
+
+        if (strtok(NULL, " \n") != NULL){
+            return -1;
+        }
+
+        strcpy(orden, comando);
+        return 0;
+    }
+
+    return -1;
+}
