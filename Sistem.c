@@ -214,7 +214,7 @@ void Directorio(EXT_ENTRADA_DIR *directorio, EXT_BLQ_INODOS *inodos)
 
             //Se imprime el nombre del fichero, el tamaño del fichero y el número de inodo
             printf("%s\t %u\t %d\t", directorio[i].dir_nfich, inodos->blq_inodos[numero_inodo].size_fichero,numero_inodo);
-
+            
             for (j = 0; j < MAX_NUMS_BLOQUE_INODO; j++){
 
                 //Se obtiene el número de bloque del inodo
@@ -228,4 +228,36 @@ void Directorio(EXT_ENTRADA_DIR *directorio, EXT_BLQ_INODOS *inodos)
             }
         }
     }
+}
+
+int Renombrar(EXT_ENTRADA_DIR *directorio, EXT_BLQ_INODOS *inodos, char *nombreantiguo, char *nombrenuevo)
+{
+    int posicion = 0;
+
+    if (directorio == NULL || inodos == NULL || nombreantiguo == NULL || nombrenuevo == NULL){
+        return -1;
+    }
+    //Se comprueba que el nombre nuevo no sea demasiado largo
+    if (strlen(nombrenuevo) >= LEN_NFICH){
+        printf("Error: el nombre nuevo es demasiado largo.\n");
+        return -1;
+    }
+
+    //Se busca la posición del fichero con el nombre antiguo
+    posicion = BuscaFich(directorio, inodos, nombreantiguo);
+
+    if (posicion == -1){
+        printf("Error: el fichero de origen no existe.\n");
+        return -1;
+    }
+    
+    //Se comprueba que no exista un fichero con el nombre nuevo
+    if (BuscaFich(directorio, inodos, nombrenuevo) != -1){
+        printf("Error: ya existe un fichero con ese nombre.\n");
+        return -1;
+    }
+
+    strcpy(directorio[posicion].dir_nfich, nombrenuevo);
+
+    return 0;
 }
