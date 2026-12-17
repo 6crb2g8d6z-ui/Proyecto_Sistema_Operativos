@@ -132,7 +132,7 @@ int ComprobarComando(char *strcomando, char *orden,char *argumento1, char *argum
     }
 
     if (strcmp(comando, "remove") == 0 || strcmp(comando, "imprimir") == 0){
-        
+
         palabra = strtok(NULL, " \n");
 
         if (palabra == NULL){
@@ -176,4 +176,56 @@ int ComprobarComando(char *strcomando, char *orden,char *argumento1, char *argum
     }
 
     return -1;
+}
+
+int BuscaFich(EXT_ENTRADA_DIR *directorio, EXT_BLQ_INODOS *inodos, char *nombre){
+
+    int i = 0;
+
+    if (directorio == NULL || inodos == NULL || nombre == NULL){
+        return -1;
+    }
+
+    for (i = 0; i < MAX_FICHEROS; i++){
+    //Cuando el inodo es distinto de NULL_INODO y el nombre coincide con el buscado, se devuelve la posición{
+        if (directorio[i].dir_inodo != NULL_INODO && strcmp(directorio[i].dir_nfich, nombre) == 0)
+        {
+            return i;
+        }
+    }
+//Si no se encuentra el fichero, se devuelve -1
+    return -1;
+}
+
+void Directorio(EXT_ENTRADA_DIR *directorio, EXT_BLQ_INODOS *inodos)
+{
+    int i = 0;
+    int j = 0;
+    int numero_inodo = 0;
+    int bloque = 0;
+
+    for (i = 0; i < MAX_FICHEROS; i++){
+
+        //Se obtiene el número de inodo de la entrada del directorio
+        numero_inodo = directorio[i].dir_inodo;
+
+        //Si el número de inodo es distinto de NULL_INODO, distinto de 2 (directorio) y menor que MAX_INODOS, se imprime la información del fichero
+        if (numero_inodo != NULL_INODO && numero_inodo != 2 && numero_inodo < MAX_INODOS){
+
+            //Se imprime el nombre del fichero, el tamaño del fichero y el número de inodo
+            printf("%s\t %u\t %d\t", directorio[i].dir_nfich, inodos->blq_inodos[numero_inodo].size_fichero,numero_inodo);
+
+            for (j = 0; j < MAX_NUMS_BLOQUE_INODO; j++){
+
+                //Se obtiene el número de bloque del inodo
+                bloque = inodos->blq_inodos[numero_inodo].i_nbloque[j];
+
+                if (bloque != NULL_BLOQUE){
+
+                    //Se imprime el número de bloque
+                    printf("%d ", bloque);
+                }
+            }
+        }
+    }
 }
