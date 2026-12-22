@@ -1,2 +1,2 @@
 # Proyecto_Sistema_Operativos
-El reyChile y el femboy
+ZhengXing Victor She y Álvaro 
