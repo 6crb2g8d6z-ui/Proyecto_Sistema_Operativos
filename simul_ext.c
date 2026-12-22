@@ -193,6 +193,59 @@ int Copiar(EXT_ENTRADA_DIR *directorio, EXT_BLQ_INODOS *inodos, EXT_BYTE_MAPS *e
     return 0;
 }
 
+// Escribe el bloque 2 de inodos y el bloque 3 del directorio
+int Grabarinodosydirectorio(EXT_ENTRADA_DIR *directorio, EXT_BLQ_INODOS *inodos, FILE *fich) {
+    unsigned char bloque_directorio[SIZE_BLOQUE] = {0};
+
+    // Bloque 2, la lista de inodos ocupa exactamente un bloque
+    if (fseek(fich, 2L * SIZE_BLOQUE, SEEK_SET) != 0 ||
+        fwrite(inodos, 1, SIZE_BLOQUE, fich) != SIZE_BLOQUE) {
+        printf( "Error al guardar el bloque de inodos.\n");
+        return -1;
+    }
+
+    // El array del directorio puede ocupar menos de 512 bytes. Se rellena un bloque temporal para no escribir fuera del array de entradas
+    memcpy(bloque_directorio, directorio, sizeof(EXT_ENTRADA_DIR) * MAX_FICHEROS);
+    
+    // Bloque 3, se escribe el directorio completo rellenando con ceros el espacio restante hasta completar el bloque
+    if (fseek(fich, 3L * SIZE_BLOQUE, SEEK_SET) != 0 ||
+        fwrite(bloque_directorio, 1, SIZE_BLOQUE, fich) != SIZE_BLOQUE) {
+        printf( "Error al guardar el bloque del directorio.\n");
+        return -1;
+    }
+    return 0;
+}
+
+// Bloque 1, bytemap de bloques y bytemap de inodos
+int GrabarByteMaps(EXT_BYTE_MAPS *ext_bytemaps, FILE *fich) {
+    if (fseek(fich, 1L * SIZE_BLOQUE, SEEK_SET) != 0 ||
+        fwrite(ext_bytemaps, 1, SIZE_BLOQUE, fich) != SIZE_BLOQUE) {
+        printf( "Error al guardar los bytemaps.\n");
+        return -1;
+    }
+    return 0;
+}
+
+// Bloque 0, superbloque y contadores de espacio
+int GrabarSuperBloque(EXT_SIMPLE_SUPERBLOCK *ext_superblock, FILE *fich) {
+    if (fseek(fich, 0, SEEK_SET) != 0 ||
+        fwrite(ext_superblock, 1, SIZE_BLOQUE, fich) != SIZE_BLOQUE) {
+        printf( "Error al guardar el superbloque.\n");
+        return -1;
+    }
+    return 0;
+}
+
+// Bloques 4-99, los 96 bloques de datos
+int GrabarDatos(EXT_DATOS *memdatos, FILE *fich) {
+    if (fseek(fich, (long)PRIM_BLOQUE_DATOS * SIZE_BLOQUE, SEEK_SET) != 0 ||
+        fwrite(memdatos, SIZE_BLOQUE, MAX_BLOQUES_DATOS, fich) != MAX_BLOQUES_DATOS) {
+        printf( "Error al guardar los bloques de datos.\n");
+        return -1;
+    }
+    return 0;
+}
+
 // Devuelve 1 si el nombre cabe o si se acepta, ya que si contiene espacio se considera como otro argumento 
 int NombreValido(const char *nombre) {
     size_t i;
