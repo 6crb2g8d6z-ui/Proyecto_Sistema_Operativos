@@ -48,8 +48,7 @@ int main(void) {
     }
 
     // Lee los 100 bloques
-    if (fread(datosfich, SIZE_BLOQUE, MAX_BLOQUES_PARTICION, fent) !=
-        MAX_BLOQUES_PARTICION) {
+    if (fread(datosfich, SIZE_BLOQUE, MAX_BLOQUES_PARTICION, fent) != MAX_BLOQUES_PARTICION) {
         printf( "Error: no se pudo leer toda la particion.\n");
         fclose(fent);
         return 1;
@@ -167,8 +166,7 @@ int ComprobarComando(char *strcomando, char *orden, char *argumento1, char *argu
         return -1;
     }
 
-    if (strcmp(comando, "info") == 0 || strcmp(comando, "bytemaps") == 0 ||
-        strcmp(comando, "dir") == 0 || strcmp(comando, "salir") == 0) {
+    if (strcmp(comando, "info") == 0 || strcmp(comando, "bytemaps") == 0 || strcmp(comando, "dir") == 0 || strcmp(comando, "salir") == 0) {
         if (strtok(NULL, " ") != NULL) {
             return -1;
         }
@@ -222,8 +220,7 @@ int BuscaFich(EXT_ENTRADA_DIR *directorio, EXT_BLQ_INODOS *inodos, char *nombre)
 
     for (i = 0; i < MAX_FICHEROS; i++){
     //Cuando el inodo es distinto de NULL_INODO y el nombre coincide con el buscado, se devuelve la posición{
-        if (directorio[i].dir_inodo != NULL_INODO && strcmp(directorio[i].dir_nfich, nombre) == 0)
-        {
+        if (directorio[i].dir_inodo != NULL_INODO && strcmp(directorio[i].dir_nfich, nombre) == 0) {
             return i;
         }
     }
