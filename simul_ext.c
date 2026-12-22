@@ -219,7 +219,7 @@ int BuscaFich(EXT_ENTRADA_DIR *directorio, EXT_BLQ_INODOS *inodos, char *nombre)
     }
 
     for (i = 0; i < MAX_FICHEROS; i++){
-    //Cuando el inodo es distinto de NULL_INODO y el nombre coincide con el buscado, se devuelve la posición{
+    //Cuando el inodo es distinto de NULL_INODO y el nombre coincide con el buscado, se devuelve la posición
         if (directorio[i].dir_inodo != NULL_INODO && strcmp(directorio[i].dir_nfich, nombre) == 0) {
             return i;
         }
