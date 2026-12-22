@@ -30,7 +30,96 @@ int GuardarMetadatos(EXT_ENTRADA_DIR *directorio, EXT_BLQ_INODOS *inodos, EXT_BY
 int LeerLinea(char *comando, size_t capacidad);
 
 int main(void) {
+    char comando[LONGITUD_COMANDO];
+    char orden[LONGITUD_COMANDO];
+    char argumento1[LONGITUD_COMANDO];
+    char argumento2[LONGITUD_COMANDO];
+    EXT_SIMPLE_SUPERBLOCK ext_superblock;
+    EXT_BYTE_MAPS ext_bytemaps;
+    EXT_BLQ_INODOS ext_blq_inodos;
+    EXT_ENTRADA_DIR directorio[MAX_FICHEROS];
+    EXT_DATOS memdatos[MAX_BLOQUES_DATOS];
+    EXT_DATOS datosfich[MAX_BLOQUES_PARTICION];
+    FILE *fent;
+    int terminar = 0;
 
+    fent = fopen("particion.bin", "r+b");
+    if (fent == NULL) {
+        printf( "Error: no se pudo abrir particion.bin.\n");
+        return 1;
+    }
+
+    // Lee los 100 bloques
+    if (fread(datosfich, SIZE_BLOQUE, MAX_BLOQUES_PARTICION, fent) !=
+        MAX_BLOQUES_PARTICION) {
+        printf( "Error: no se pudo leer toda la particion.\n");
+        fclose(fent);
+        return 1;
+    }
+
+
+     // Copia los bloques de disco a las estructuras que usa el programa:
+     // 0 = superbloque, 1 = bytemaps, 2 = inodos, 3 = directorio, 4-99 = datos.
+     // sizeof(memdatos) equivale a 96 bloques de 512 bytes.
+    memcpy(&ext_superblock, datosfich[0].dato, SIZE_BLOQUE);
+    memcpy(&ext_bytemaps, datosfich[1].dato, SIZE_BLOQUE);
+    memcpy(&ext_blq_inodos, datosfich[2].dato, SIZE_BLOQUE);
+    memcpy(directorio, datosfich[3].dato, sizeof(directorio));
+    memcpy(memdatos, &datosfich[PRIM_BLOQUE_DATOS], sizeof(memdatos));
+
+    while (!terminar) {
+        int comando_valido = 0;
+        
+        // Se vuelve a pedir una linea si la sintaxis o el numero de argumentos no son correctos
+        while (!comando_valido && !terminar) {
+            int estado_linea;
+
+            printf(">> ");
+            fflush(stdout);
+            estado_linea = LeerLinea(comando, sizeof(comando));
+            if (estado_linea == 0) {
+                terminar = 1;
+            } else if (estado_linea > 0) {
+                comando_valido = ComprobarComando(comando, orden, argumento1, argumento2) == 0;
+            }
+        }
+
+        if (!terminar) {
+            // Las ordenes
+            if (strcmp(orden, "info") == 0) {
+                LeeSuperBloque(&ext_superblock);
+            } else if (strcmp(orden, "bytemaps") == 0) {
+                Printbytemaps(&ext_bytemaps);
+            } else if (strcmp(orden, "dir") == 0) {
+                Directorio(directorio, &ext_blq_inodos);
+            } else if (strcmp(orden, "imprimir") == 0) {
+                (void)Imprimir(directorio, &ext_blq_inodos, memdatos, argumento1);
+            } else if (strcmp(orden, "rename") == 0) {
+                if (Renombrar(directorio, &ext_blq_inodos, argumento1, argumento2) == 0) {
+                    (void)GuardarMetadatos(directorio, &ext_blq_inodos, &ext_bytemaps, &ext_superblock, fent);
+                }
+            } else if (strcmp(orden, "remove") == 0) {
+                (void)Borrar(directorio, &ext_blq_inodos, &ext_bytemaps, &ext_superblock, argumento1, fent);
+            } else if (strcmp(orden, "copy") == 0) {
+                (void)Copiar(directorio, &ext_blq_inodos, &ext_bytemaps, &ext_superblock, memdatos, argumento1, argumento2, fent);
+            } else if (strcmp(orden, "salir") == 0) {
+                terminar = 1;
+            } else {
+                printf("ERROR: Comando ilegal [bytemaps,copy,dir,info,imprimir,rename,remove,salir]\n");
+            }
+        }
+    }
+    
+     // Guarda el estado final tambien al salir
+    if (GrabarDatos(memdatos, fent) != 0 || GuardarMetadatos(directorio, &ext_blq_inodos, &ext_bytemaps, &ext_superblock, fent) != 0) {
+        fclose(fent);
+        return 1;
+    }
+    if (fclose(fent) != 0) {
+        printf( "Error al cerrar la particion.\n");
+        return 1;
+    }
+    return 0;
 }
 
 
